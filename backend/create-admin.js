@@ -41,3 +41,6 @@ const createAdmin = async () => {
 };
 
 createAdmin();
+
+
+//node create-admin.js
