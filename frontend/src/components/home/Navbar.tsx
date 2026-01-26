@@ -90,8 +90,8 @@ const Navbar = () => {
             <Image
               src={"/assets/logo.svg"}
               alt="logo"
-              height={50}
-              width={120.93}
+              height={20}
+              width={80}
               className="hidden lg:block"
             />
           </Link>

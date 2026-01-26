@@ -44,16 +44,19 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [hasProfileFetched, setHasProfileFetched] = useState(false);
 
   const refreshUser = async () => {
     try {
       const profileData = await getProfile();
       const shortenedUser = shortenUserId(profileData);
       setUser(shortenedUser);
+      setHasProfileFetched(true);
       console.log("Profile refreshed:", shortenedUser);
     } catch (error) {
       console.error("Error refreshing user profile:", error);
       // Don't logout on profile refresh error - just keep existing user data
+      setHasProfileFetched(true);
     }
   };
 
@@ -77,13 +80,13 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
     setIsLoaded(true);
   }, []);
 
-  // Fetch latest profile when token exists and context is loaded
+  // Fetch latest profile when token exists and context is loaded (only once)
   useEffect(() => {
-    if (isLoaded && token && !user?.vipTier) {
+    if (isLoaded && token && !hasProfileFetched) {
       console.log("Fetching latest profile data...");
       refreshUser();
     }
-  }, [isLoaded, token]);
+  }, [isLoaded, token, hasProfileFetched]);
 
   useEffect(() => {
     if (!isLoaded) return;

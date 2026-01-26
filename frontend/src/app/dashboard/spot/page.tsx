@@ -336,7 +336,7 @@ const SpotTrading: React.FC = () => {
     } finally {
       setPairsLoading(false);
     }
-  }, [currencies, selectedPair]);
+  }, [ currencies, pairsLoading, selectedPair ]);
 
   // Trading functions
   const handlePairChange = useCallback(
@@ -441,7 +441,7 @@ const SpotTrading: React.FC = () => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [ loading, selectedPair, fetchMyOrders, loadAllCurrencies, refreshBalances ]);
 
   // Create trading pairs after currencies are loaded
   useEffect(() => {
@@ -467,42 +467,53 @@ const SpotTrading: React.FC = () => {
     async (symbol: string) => {
       try {
         const response = await fetch(
-          `https://api-cloud.bitmart.com/spot/quotation/v3/ticker?symbol=${symbol}`
+          `https://api-cloud.bitmart.com/spot/quotation/v3/ticker?symbol=${symbol}`,
+          {
+            method: 'GET',
+            headers: {
+              'Accept': 'application/json',
+            },
+          }
         );
 
-        if (response.ok) {
-          const data = await response.json();
-          if (data.code === 1000 && data.data) {
-            const ticker = data.data;
+        if (!response.ok) {
+          console.warn(`Failed to fetch ticker data for ${symbol}. Status: ${response.status}`);
+          return;
+        }
 
-            // BitMart API field mapping
-            const lastPrice = safeParseFloat(ticker.last); // "last" field
-            const highPrice = safeParseFloat(ticker.high_24h); // "high_24h" field
-            const lowPrice = safeParseFloat(ticker.low_24h); // "low_24h" field
-            const openPrice = safeParseFloat(ticker.open_24h); // "open_24h" field
-            const volume = safeParseFloat(ticker.v_24h); // "v_24h" field (base volume)
-            const fluctuation = safeParseFloat(ticker.fluctuation); // fluctuation percentage
+        const data = await response.json();
+        if (data.code === 1000 && data.data) {
+          const ticker = data.data;
 
-            setTickerData({
-              symbol: symbol,
-              last_price: lastPrice.toString(),
-              price_24h_max: highPrice.toString(),
-              price_24h_min: lowPrice.toString(),
-              volume_24h: volume.toString(),
-              timestamp: Date.now() / 1000,
-            });
+          // BitMart API field mapping
+          const lastPrice = safeParseFloat(ticker.last); // "last" field
+          const highPrice = safeParseFloat(ticker.high_24h); // "high_24h" field
+          const lowPrice = safeParseFloat(ticker.low_24h); // "low_24h" field
+          const openPrice = safeParseFloat(ticker.open_24h); // "open_24h" field
+          const volume = safeParseFloat(ticker.v_24h); // "v_24h" field (base volume)
+          const fluctuation = safeParseFloat(ticker.fluctuation); // fluctuation percentage
 
-            // Use fluctuation from API or calculate from open price
-            if (fluctuation !== 0) {
-              setPriceChangePercent(fluctuation * 100); // Convert to percentage
-            } else if (openPrice > 0) {
-              const change = ((lastPrice - openPrice) / openPrice) * 100;
-              setPriceChangePercent(change);
-            }
+          setTickerData({
+            symbol: symbol,
+            last_price: lastPrice.toString(),
+            price_24h_max: highPrice.toString(),
+            price_24h_min: lowPrice.toString(),
+            volume_24h: volume.toString(),
+            timestamp: Date.now() / 1000,
+          });
+
+          // Use fluctuation from API or calculate from open price
+          if (fluctuation !== 0) {
+            setPriceChangePercent(fluctuation * 100); // Convert to percentage
+          } else if (openPrice > 0) {
+            const change = ((lastPrice - openPrice) / openPrice) * 100;
+            setPriceChangePercent(change);
           }
+        } else {
+          console.warn(`Invalid response from BitMart API for ${symbol}:`, data);
         }
       } catch (error) {
-        console.error("Error fetching ticker data:", error);
+        console.error(`Network error fetching ticker data for ${symbol}:`, error);
       }
     },
     [safeParseFloat]

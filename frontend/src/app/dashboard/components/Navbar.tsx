@@ -168,8 +168,8 @@ const Navbar = () => {
               <Image
                 src={"/assets/logo.svg"}
                 alt="logo"
-                height={50}
-                width={120.93}
+                height={30}
+                width={80}
               />
             </Link>
             <nav className="flex items-center gap-20">
