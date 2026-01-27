@@ -165,8 +165,8 @@ const corsOptions = {
   origin: [
     '*',
     'http://localhost:3000',
-    'https://qtex.app',
-    'https://www.qtex.app',
+    'https://gwcorg.com/',
+    'https://www.gwcorg.com/',
     'https://qtrade.exchange',
     'https://www.qtrade.exchange',
     'https://quantum-exchange.onrender.com',
