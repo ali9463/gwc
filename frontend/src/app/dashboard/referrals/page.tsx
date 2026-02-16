@@ -58,7 +58,7 @@ const ReferralPage = () => {
 
   const copyReferralLink = () => {
     if (user?.refCode) {
-      const link = `https://qtrade.exchange/code?ref=${user.refCode}`;
+      const link = `https://gwcorg.com/code?ref=${user.refCode}`;
       navigator.clipboard.writeText(link);
       toast.success("Referral link copied to clipboard!");
     } else {
@@ -158,7 +158,7 @@ const ReferralPage = () => {
                 <p className="text-sm text-[#717171]">Share this link</p>
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-medium text-sm text-[#717171] truncate max-w-[200px] md:max-w-none">
-                    https://qtrade.exchange/code?ref={user?.refCode || "N/A"}
+                    https://gwcorg.com/code?ref={user?.refCode || "N/A"}
                   </p>
                   <button
                     onClick={copyReferralLink}
